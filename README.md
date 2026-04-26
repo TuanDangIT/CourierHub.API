@@ -1,0 +1,1 @@
+CourierHub.API is a companion repository to CourierHub that demonstrates real-world, end-to-end usage of the library across all supported courier providers. It serves as a practical reference for developers looking to quickly understand how to integrate and work with different shipping services through a single, unified interface.
