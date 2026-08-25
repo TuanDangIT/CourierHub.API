@@ -1,18 +1,18 @@
 using CourierHub.API.Endpoints.InPost;
-using CourierHub.Extensions.DependencyInjection;
+using CourierHub.Core.DependencyInjection;
 using CourierHub.InPost.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddCourierService(options =>
+builder.Services.AddCourierHub(options =>
 {
-    options.AddInPost(inPostOptions =>
+    options.AddInPost(options =>
     {
-        inPostOptions.OrganizationId = builder.Configuration["InPost:OrganizationId"] ?? throw new ArgumentNullException();
-        inPostOptions.ApiKey = builder.Configuration["InPost:ApiKey"] ?? throw new ArgumentNullException();
-        inPostOptions.BaseUrl = builder.Configuration["InPost:BaseUrl"] ?? throw new ArgumentNullException();
+        options.OrganizationId = builder.Configuration["InPost:OrganizationId"] ?? throw new ArgumentNullException();
+        options.BaseUrl = builder.Configuration["InPost:BaseUrl"] ?? throw new ArgumentNullException();
+        options.ApiKey = builder.Configuration["InPost:ApiKey"] ?? throw new ArgumentNullException();
     });
 });
 

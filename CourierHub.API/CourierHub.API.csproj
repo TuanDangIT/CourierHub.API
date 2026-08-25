@@ -7,23 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.5" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.9.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="CourierHub.Abstractions">
-      <HintPath>..\..\CourierHub\src\CourierHub.InPost\bin\Debug\net10.0\CourierHub.Abstractions.dll</HintPath>
-    </Reference>
-    <Reference Include="CourierHub.Core">
-      <HintPath>..\..\CourierHub\src\CourierHub.InPost\bin\Debug\net10.0\CourierHub.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="CourierHub.Extensions.DependencyInjection">
-      <HintPath>..\..\CourierHub\src\CourierHub.InPost\bin\Debug\net10.0\CourierHub.Extensions.DependencyInjection.dll</HintPath>
-    </Reference>
-    <Reference Include="CourierHub.InPost">
-      <HintPath>..\..\CourierHub\src\CourierHub.InPost\bin\Debug\net10.0\CourierHub.InPost.dll</HintPath>
-    </Reference>
+	<ProjectReference Include="..\..\CourierHub\src\CourierHub.Core\CourierHub.Core.csproj" />
+	<ProjectReference Include="..\..\CourierHub\src\CourierHub.InPost\CourierHub.InPost.csproj" />
   </ItemGroup>
 
   <ItemGroup>

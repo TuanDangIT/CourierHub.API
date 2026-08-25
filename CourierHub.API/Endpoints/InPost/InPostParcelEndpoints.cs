@@ -1,8 +1,8 @@
-﻿using CourierHub.Abstractions.Enums;
-using CourierHub.Abstractions.Interfaces;
-using CourierHub.Abstractions.Models.Common;
-using CourierHub.Abstractions.Models.Requests;
-using CourierHub.Abstractions.Models.Responses;
+﻿using CourierHub.InPost;
+using CourierHub.InPost.Client.Models.Common;
+using CourierHub.InPost.Client.Models.Common.Requests;
+using CourierHub.InPost.Client.Models.Requests;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CourierHub.API.Endpoints.InPost
 {
@@ -17,24 +17,24 @@ namespace CourierHub.API.Endpoints.InPost
 
             app.MapPost("/inpost/parcel", CreateParcel);
 
-            app.MapGet("/inpost/parcel/{id}", GetParcel);
+            //app.MapGet("/inpost/parcel/{id}", GetParcel);
 
             app.MapGet("/inpost/parcel/{id}/label", GetParcelLabel);
 
             return app;
         }
 
-        public async static Task<IResult> CreateParcel(ICourierProviderFactory factory)
+        public async static Task<IResult> CreateParcel(IInpostCourierProvider inpostCourierProvider)
         {
-            var inPostProvider = factory.GetProvider(CourierProvider.InPost);
             var createParcelRequest = new CreateParcelRequest
             {
-                Sender = new Sender
+                Sender = new Peer
                 {
+                    Name = "Name1",
                     FirstName = "Jan",
                     LastName = "Kowalski",
                     Email = "jan.kowalski@example.com",
-                    PhoneNumber = "+48500111222",
+                    Phone = "+48500111222",
                     CompanyName = "Nadawca Sp. z o.o.",
                     Address = new Address
                     {
@@ -42,16 +42,17 @@ namespace CourierHub.API.Endpoints.InPost
                         BuildingNumber = "10",
                         ApartmentNumber = "5",
                         City = "Warszawa",
-                        PostalCode = "00-850",
+                        PostCode = "00-850",
                         CountryCode = "PL"
                     }
                 },
-                Receiver = new Receiver
+                Receiver = new Peer
                 {
+                    Name = "Name2",
                     FirstName = "Anna",
                     LastName = "Nowak",
                     Email = "anna.nowak@example.com",
-                    PhoneNumber = "+48600777888",
+                    Phone = "+48600777888",
                     CompanyName = "Odbiorca S.A.",
                     Address = new Address
                     {
@@ -59,7 +60,7 @@ namespace CourierHub.API.Endpoints.InPost
                         BuildingNumber = "22",
                         ApartmentNumber = "14",
                         City = "Kraków",
-                        PostalCode = "31-146",
+                        PostCode = "31-146",
                         CountryCode = "PL"
                     }
                 },
@@ -67,13 +68,12 @@ namespace CourierHub.API.Endpoints.InPost
                 [
                     new Parcel
                         {
-                            Dimension = new Dimension
+                            Dimensions = new Dimension
                             {
                                 Length = 30m,
                                 Width = 20m,
                                 Height = 15m,
-                                Unit = "mm",
-                                IsNonStandad = false
+                                Unit = "mm"
                             },
                             Weight = new Weight
                             {
@@ -82,59 +82,52 @@ namespace CourierHub.API.Endpoints.InPost
                             }
                         }
                 ],
-                //Insurance = new Insurance
-                //{
-                //    Amount = 500m,
-                //    Currency = "PLN"
-                //},
-                //CashOnDelivery = new CashOnDelivery
-                //{
-                //    Amount = 199.99m,
-                //    Currency = "PLN"
-                //},
-                ServiceCode = "inpost_courier_standard",
+                Insurance = new InsuranceRequest
+                {
+                    Amount = 500m,
+                    Currency = "PLN"
+                },
+                Cod = new CashOnDeliveryRequest
+                {
+                    Amount = 199.99m,
+                    Currency = "PLN"
+                },
+                Service = "inpost_courier_standard",
                 //CostCenter = "SALES-PL-01",
                 //Reference = "ORDER-2026-000123",
                 //IsReturn = false,
                 //Comments = "Fragile item - handle with care.",            
             };
 
-            if (inPostProvider.ParcelService is null)
-            {
-                return Results.Problem("Parcel service is not available for InPost provider.");
-            }
-
-            var response = await inPostProvider.ParcelService.CreateParcelAsync(createParcelRequest);
+            var response = await inpostCourierProvider.Parcels.CreateParcelAsync(createParcelRequest);
 
             return Results.Ok(response);
         }
 
-        public async static Task<IResult> GetParcel(ICourierProviderFactory factory, string id)
+        //public async static Task<IResult> GetParcel(IInpostCourierProvider inpostCourierProvider, string id)
+        //{
+        //    var response = await inpostCourierProvider.Parcels.GetParcelsAsync(id);
+        //    return Results.Ok(response);
+        //}
+
+        public async static Task<IResult> GetParcelLabel(IInpostCourierProvider inpostCourierProvider, string id)
         {
-            var inPostProvider = factory.GetProvider(CourierProvider.InPost);
-            if (inPostProvider.ParcelService is null)
+            var request = new GetLabelRequest
             {
-                return Results.Problem("Parcel service is not available for InPost provider.");
-            }
-            var response = await inPostProvider.ParcelService.GetParcelAsync(id);
-            return Results.Ok(response);
-        }
+                ShipmentId = id
+            };
+            var response = await inpostCourierProvider.Parcels.GetLabelAsync(request);
+            //if (response is null || response.Length == 0)
+            //{
+            //    return Results.NotFound("Parcel label was not found.");
+            //}
 
-        public async static Task<IResult> GetParcelLabel(ICourierProviderFactory factory, string id)
-        {
-            var inPostProvider = factory.GetProvider(CourierProvider.InPost);
-            if (inPostProvider.ParcelService is null)
+            if (response.IsFailure)
             {
-                return Results.Problem("Parcel service is not available for InPost provider.");
+                return Results.BadRequest(response);
             }
 
-            var response = await inPostProvider.ParcelService.GetLabelAsync(id);
-            if (response is null || response.Length == 0)
-            {
-                return Results.NotFound("Parcel label was not found.");
-            }
-
-            return Results.File(response, "application/pdf", $"{id}.pdf");
+            return Results.File(response.Value, "application/pdf", $"{id}.pdf");
         }
     }
 }
