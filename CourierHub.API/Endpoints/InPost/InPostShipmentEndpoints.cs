@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CourierHub.API.Endpoints.InPost
 {
-    public static class InPostParcelEndpoints
+    public static class InPostShipmentEndpoints
     {
         public static IEndpointRouteBuilder MapInPostEndpoints(this IEndpointRouteBuilder app)
         {
@@ -15,18 +15,18 @@ namespace CourierHub.API.Endpoints.InPost
                 return Results.Ok("InPost API is running.");
             });
 
-            app.MapPost("/inpost/parcel", CreateParcel);
+            app.MapPost("/inpost/shipments", Createshipment);
 
             //app.MapGet("/inpost/parcel/{id}", GetParcel);
 
-            app.MapGet("/inpost/parcel/{id}/label", GetParcelLabel);
+            app.MapGet("/inpost/shipments/{id}/label", GetShipmentlLabel);
 
             return app;
         }
 
-        public async static Task<IResult> CreateParcel(IInpostCourierProvider inpostCourierProvider)
+        public async static Task<IResult> Createshipment(IInpostCourierProvider inpostCourierProvider)
         {
-            var createParcelRequest = new CreateParcelRequest
+            var createParcelRequest = new CreateShipmentRequest
             {
                 Sender = new Peer
                 {
@@ -99,7 +99,7 @@ namespace CourierHub.API.Endpoints.InPost
                 //Comments = "Fragile item - handle with care.",            
             };
 
-            var response = await inpostCourierProvider.Parcels.CreateParcelAsync(createParcelRequest);
+            var response = await inpostCourierProvider.Shipments.CreateShipmentAsync(createParcelRequest);
 
             return Results.Ok(response);
         }
@@ -110,13 +110,13 @@ namespace CourierHub.API.Endpoints.InPost
         //    return Results.Ok(response);
         //}
 
-        public async static Task<IResult> GetParcelLabel(IInpostCourierProvider inpostCourierProvider, string id)
+        public async static Task<IResult> GetShipmentlLabel(IInpostCourierProvider inpostCourierProvider, string id)
         {
             var request = new GetLabelRequest
             {
                 ShipmentId = id
             };
-            var response = await inpostCourierProvider.Parcels.GetLabelAsync(request);
+            var response = await inpostCourierProvider.Shipments.GetLabelAsync(request);
             //if (response is null || response.Length == 0)
             //{
             //    return Results.NotFound("Parcel label was not found.");
