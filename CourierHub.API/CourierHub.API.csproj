@@ -18,7 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Endpoints\Dpd\" />
     <Folder Include="Endpoints\Furgonetka\" />
   </ItemGroup>
 

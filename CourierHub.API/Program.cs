@@ -1,3 +1,4 @@
+using CourierHub.API.Endpoints.Dpd;
 using CourierHub.API.Endpoints.InPost;
 using CourierHub.Core.DependencyInjection;
 using CourierHub.InPost.DependencyInjection;
@@ -30,6 +31,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapInPostEndpoints();
+
+app.MapDpdEndpoints();
 
 app.UseHttpsRedirection();
 
